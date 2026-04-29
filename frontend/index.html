@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SRE Microservices Frontend</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --text: #1f2937;
+      --card: #ffffff;
+      --muted: #334155;
+      --border: #cbd5e1;
+      --btn: #2563eb;
+      --btn-disabled: #93c5fd;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow: rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1020;
+      --text: #e5e7eb;
+      --card: #121a2f;
+      --muted: #a3b1c6;
+      --border: #2b3654;
+      --btn: #3b82f6;
+      --btn-disabled: #1d4ed8;
+      --code-bg: #0a0f1e;
+      --code-text: #cbd5e1;
+      --shadow: rgba(0, 0, 0, 0.35);
+    }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px var(--shadow);
+    }
+    h1, h2 {
+      margin-top: 0;
+    }
+    form {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    input {
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-width: 200px;
+      background: transparent;
+      color: var(--text);
+    }
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--btn);
+      color: white;
+      cursor: pointer;
+    }
+    button[disabled] {
+      background: var(--btn-disabled);
+      cursor: not-allowed;
+    }
+    .status {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 12px;
+      border-radius: 8px;
+      overflow: auto;
+      min-height: 120px;
+    }
+    .theme-toggle {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 10;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 8px 20px var(--shadow);
+    }
+  </style>
+</head>
+<body>
+  <button id="themeToggle" class="theme-toggle" type="button">Dark</button>
+  <div class="container">
+    <h1>SRE Microservices Demo</h1>
+
+    <div class="card">
+      <h2>Login</h2>
+      <form id="loginForm">
+        <input id="username" name="username" placeholder="Username" />
+        <input id="password" name="password" type="password" placeholder="Password" />
+        <button type="submit">Sign In</button>
+        <button type="button" id="logoutBtn">Logout</button>
+      </form>
+      <div id="authStatus" class="status">Not authenticated.</div>
+    </div>
+
+    <div class="card">
+      <h2>Products</h2>
+      <button id="loadProducts" disabled>Load Products</button>
+      <pre id="result">Login first, then click "Load Products".</pre>
+    </div>
+
+    <div class="card">
+      <h2>Create Order</h2>
+      <form id="orderForm">
+        <input id="orderItem" name="orderItem" placeholder="Item (e.g., Book)" />
+        <input id="orderQuantity" name="orderQuantity" type="number" min="1" value="1" />
+        <button type="submit" id="createOrderBtn" disabled>Create Order</button>
+      </form>
+      <pre id="orderResult">Login to create an order.</pre>
+    </div>
+
+    <div class="card">
+      <h2>Chat</h2>
+      <form id="chatForm">
+        <input id="chatMessage" name="chatMessage" placeholder="Message..." />
+        <button type="submit" id="sendChatBtn" disabled>Send</button>
+        <button type="button" id="loadChatBtn" disabled>Load messages</button>
+      </form>
+      <pre id="chatResult">Login to send a message.</pre>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

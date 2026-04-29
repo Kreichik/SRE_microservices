@@ -1,0 +1,39 @@
+.DS_Store
+*.log
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.crt
+*.cer
+*.jks
+id_rsa
+id_rsa.pub
+sre-key.pub
+sre-key.pem
+
+# Terraform
+**/.terraform/
+**/.terraform.lock.hcl
+**/*.tfstate
+**/*.tfstate.*
+infrastructure/terraform.tfvars
+!infrastructure/terraform.tfvars.example
+
+# Local IDE
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+venv/
+.venv/
+

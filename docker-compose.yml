@@ -1,0 +1,124 @@
+networks:
+  app-network:
+    driver: bridge
+
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - app-network
+
+  auth_service:
+    build: ./services/auth_service
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      HOST: ${AUTH_HOST}
+      PORT: ${AUTH_PORT}
+      DATABASE_URL: ${DATABASE_URL}
+      SEED_USERNAME: ${SEED_USERNAME}
+      SEED_PASSWORD: ${SEED_PASSWORD}
+    networks:
+      - app-network
+
+  product_service:
+    build: ./services/product_service
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      HOST: ${PRODUCT_HOST}
+      PORT: ${PRODUCT_PORT}
+      DATABASE_URL: ${DATABASE_URL}
+      PRODUCTS_SEED: ${PRODUCTS_SEED}
+    networks:
+      - app-network
+
+  user_service:
+    build: ./services/user_service
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      HOST: ${USER_HOST}
+      PORT: ${USER_PORT}
+      DATABASE_URL: ${DATABASE_URL}
+    networks:
+      - app-network
+
+  chat_service:
+    build: ./services/chat_service
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      HOST: ${CHAT_HOST}
+      PORT: ${CHAT_PORT}
+      DATABASE_URL: ${DATABASE_URL}
+    networks:
+      - app-network
+
+  order_service:
+    build: ./services/order_service
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+    environment:
+      HOST: ${ORDER_HOST}
+      PORT: ${ORDER_PORT}
+      DATABASE_URL: ${DATABASE_URL}
+    networks:
+      - app-network
+
+  api_gateway:
+    build: ./api_gateway
+    depends_on:
+      - auth_service
+      - product_service
+      - order_service
+      - user_service
+      - chat_service
+      - frontend
+    ports:
+      - "${GATEWAY_PORT:-18080}:80"
+    networks:
+      - app-network
+
+  frontend:
+    build: ./frontend
+    networks:
+      - app-network
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    networks:
+      - app-network
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+    networks:
+      - app-network
+
+volumes:
+  postgres-data:
